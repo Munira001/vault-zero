@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>STEAL A SECOND</title>
+  <meta name="description" content="STEAL A SECOND — 3D Luxury Marble Time-Vault Heist." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 18px 46px rgba(32, 26, 18, 0.14), 0 2px 8px rgba(32, 26, 18, 0.06);
+      --ink: #161514;
+      --ink-soft: rgba(22, 21, 20, 0.6);
+      --gold: #b88424;
+      --gold-bright: #d49b35;
+      --ruby: #d92d4b;
+      --emerald: #0f8a5f;
+      --cobalt: #1d6ef2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      background: #e9e4da;
+      color: var(--ink);
+      touch-action: none;
+    }
+
+    /* Full-bleed Live 3D Marble Canvas */
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subtle macOS Liquid Glass Menu Bar (Desktop) */
+    .macos-bar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1160px, calc(100% - 28px));
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
+    }
+
+    .bar-left, .bar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-left: 4px;
+    }
+    .tl {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.14);
+    }
+    .tl.r { background: #ff5f57; }
+    .tl.y { background: #febc2e; }
+    .tl.g { background: #28c840; }
+
+    .brand-mark {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding-left: 6px;
+    }
+
+    .bar-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(22, 21, 20, 0.12);
+    }
+
+    .rank-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(184, 132, 36, 0.12);
+      color: #8c6112;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(22, 21, 20, 0.09);
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .bar-btn:hover { background: rgba(255, 255, 255, 0.92); }
+    .bar-btn:active { transform: scale(0.95); }
+
+    /* Apple Dynamic Island — Competitive Timer & Alert */
+    .dynamic-island {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(20, 19, 18, 0.88);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 16px 38px rgba(20, 18, 15, 0.28);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 25;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
+    }
+    .dynamic-island.alert {
+      background: rgba(168, 22, 48, 0.92);
+      transform: translateX(-50%) scale(1.04);
+    }
+    .dynamic-island.freeze {
+      background: rgba(19, 84, 186, 0.92);
+    }
+    .island-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+    .dynamic-island.alert .island-pulse {
+      background: #fff;
+      box-shadow: 0 0 12px #fff;
+      animation: blink 0.55s infinite alternate;
+    }
+    .dynamic-island.freeze .island-pulse {
+      background: #93c5fd;
+      box-shadow: 0 0 12px #93c5fd;
+    }
+    @keyframes blink { from { opacity: 0.35; } to { opacity: 1; } }
+
+    .island-timer {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .island-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .island-msg {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+    }
+
+    /* Minimalist Liquid Glass Score Pills (Left & Right) */
+    .hud-rail {
+      position: fixed;
+      top: 70px;
+      left: 20px;
+      right: 20px;
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .glass-card {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+      border-radius: 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(200%);
+      -webkit-backdrop-filter: blur(26px) saturate(200%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .metric-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .metric-val.gold { color: var(--gold); }
+    .metric-val.emerald { color: var(--emerald); }
+    .metric-val.ruby { color: var(--ruby); }
+    .metric-sep {
+      width: 1px;
+      height: 26px;
+      background: rgba(22, 21, 20, 0.1);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 122px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 35;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* macOS Liquid Glass Floating Dock (Bottom Center) */
+    .macos-dock {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 9px;
+      border-radius: 24px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(30px) saturate(210%);
+      -webkit-backdrop-filter: blur(30px) saturate(210%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 22px 54px rgba(32, 26, 18, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      z-index: 25;
+    }
+
+    .dock-item {
+      width: 66px;
+      height: 58px;
+      border-radius: 17px;
+      border: 1px solid rgba(22, 21, 20, 0.08);
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease;
+    }
+    .dock-item:hover {
+      transform: translateY(-5px) scale(1.05);
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .dock-item:active { transform: scale(0.94); }
+    .dock-item.ready {
+      border-color: rgba(184, 132, 36, 0.55);
+      background: linear-gradient(180deg, rgba(255, 250, 238, 0.96) 0%, rgba(250, 237, 205, 0.88) 100%);
+      box-shadow: 0 6px 18px rgba(184, 132, 36, 0.22);
+    }
+    .dock-item.owned {
+      border-color: rgba(15, 138, 95, 0.45);
+      background: linear-gradient(180deg, rgba(236, 253, 245, 0.95) 0%, rgba(209, 250, 229, 0.82) 100%);
+    }
+    .dock-item.locked { opacity: 0.56; }
+
+    .dock-icon {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+    .dock-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .dock-name {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .dock-cost {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .dock-item.owned .dock-cost { color: var(--emerald); }
+    .dock-sep {
+      width: 1px;
+      height: 36px;
+      background: rgba(22, 21, 20, 0.1);
+      margin: 0 2px;
+    }
+
+    /* Ceramic iOS Thumb Joystick (Bottom Left) */
+    .joystick-zone {
+      position: fixed;
+      bottom: 98px;
+      left: 24px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 12px 30px rgba(32, 26, 18, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 22;
+      touch-action: none;
+    }
+    .joystick-knob {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff 0%, #eae4d8 100%);
+      box-shadow: 0 8px 18px rgba(32, 26, 18, 0.2), inset 0 1px 2px #fff;
+      pointer-events: none;
+      transition: transform 0.05s linear;
+    }
+
+    /* Ceramic Gold Dash Button (Bottom Right) */
+    .dash-btn {
+      position: fixed;
+      bottom: 106px;
+      right: 24px;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(180deg, #272522 0%, #141312 100%);
+      color: #f8e5ba;
+      box-shadow: 0 14px 32px rgba(22, 20, 16, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      z-index: 22;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    .dash-btn:active { transform: scale(0.91); }
+    .dash-btn.cooldown { opacity: 0.42; }
+
+    /* Luxury Apple iOS Start / Ranked Result Modal Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, rgba(246, 241, 232, 0.18) 0%, rgba(26, 22, 16, 0.36) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+      transition: opacity 0.32s ease;
+    }
+    .sheet-backdrop.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ios-sheet {
+      width: min(410px, 100%);
+      padding: 28px 26px 24px;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(36px) saturate(210%);
+      -webkit-backdrop-filter: blur(36px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 34px 80px rgba(28, 22, 14, 0.24), inset 0 1px 0 #ffffff;
+      text-align: center;
+    }
+
+    .sheet-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(184, 132, 36, 0.12);
+      color: #8c6112;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .sheet-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.0;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .sheet-copy {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
+    }
+
+    /* Native iOS Segmented Control (3 Vault Contracts) */
+    .ios-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(22, 21, 20, 0.07);
+      margin-bottom: 14px;
+    }
+    .seg-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 6px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(22, 21, 20, 0.1);
+    }
+    .seg-sub {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-top: 1px;
+    }
+
+    /* Floating 3D-Projected Cash Popups */
+    .float-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 28;
+      overflow: hidden;
+    }
+    .float-pop {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(184, 132, 36, 0.35);
+      box-shadow: 0 8px 20px rgba(22, 21, 20, 0.14);
+      font-size: 12px;
+      font-weight: 800;
+      color: #8c6112;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      animation: floatUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .float-pop.emerald { color: var(--emerald); border-color: rgba(15, 138, 95, 0.35); }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.85); }
+      18% { opacity: 1; transform: translate(-50%, -55%) scale(1.04); }
+      100% { opacity: 0; transform: translate(-50%, -145%) scale(0.96); }
+    }
+
+    .rival-board {
+      border-radius: 20px;
+      background: rgba(248, 245, 239, 0.78);
+      border: 1px solid rgba(22, 21, 20, 0.07);
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+    .rival-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px solid rgba(22, 21, 20, 0.07);
+    }
+    .rival-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 6px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .rival-row.me {
+      background: rgba(184, 132, 36, 0.14);
+      color: #7c540d;
+      font-weight: 800;
+    }
+    .rival-rank {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .medal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f3d285 0%, #b88424 100%);
+      color: #fff;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      box-shadow: 0 12px 26px rgba(184, 132, 36, 0.34);
+      margin: 0 auto 10px;
+    }
+
+    .cta-dark {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #242220 0%, #11100f 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 14px 28px rgba(22, 20, 16, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .cta-dark:hover { filter: brightness(1.08); }
+    .cta-dark:active { transform: scale(0.97); }
+
+    .sheet-hint {
+      margin-top: 11px;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+
+    /* Flash Overlay */
+    .flash-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 32;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+    .flash-layer.ruby { background: radial-gradient(circle, transparent 42%, rgba(217, 45, 75, 0.38) 100%); opacity: 1; }
+    .flash-layer.gold { background: radial-gradient(circle, transparent 42%, rgba(212, 155, 53, 0.35) 100%); opacity: 1; }
+
+      .traffic-lights { cursor: pointer; }
+      .cta-secondary {
+        width: 100%;
+        padding: 12px 16px;
+        margin-bottom: 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(22, 21, 20, 0.14);
+        background: rgba(255, 255, 255, 0.85);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.14s ease, background 0.18s ease;
+      }
+      .cta-secondary:hover { background: #ffffff; transform: translateY(-1px); }
+      .cta-secondary.hidden { display: none; }
+      .best-pill {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: rgba(184, 132, 36, 0.12);
+        color: #8f6416;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+    /* Mobile Responsive Refinement */
+    @media (max-width: 720px) {
+      .macos-bar {
+        top: max(10px, env(safe-area-inset-top));
+        width: calc(100% - 20px);
+        height: 40px;
+        padding: 0 10px;
+      }
+      .traffic-lights, .bar-divider, .rank-chip { display: none; }
+      .brand-mark { font-size: 12px; padding-left: 4px; }
+      .bar-right { gap: 5px; }
+      .bar-btn { padding: 5px 9px; font-size: 11px; }
+      .hud-rail {
+        top: 58px;
+        left: 10px;
+        right: 10px;
+      }
+      .glass-card { padding: 7px 11px; gap: 10px; border-radius: 16px; }
+      .metric-val { font-size: 15px; }
+      .dynamic-island {
+        top: 110px;
+        padding: 6px 14px;
+        gap: 8px;
+      }
+      .island-msg { font-size: 11px; }
+      .macos-dock {
+        bottom: max(10px, env(safe-area-inset-bottom));
+        padding: 5px 7px;
+        gap: 5px;
+      }
+      .dock-item { width: 58px; height: 52px; border-radius: 14px; }
+      .joystick-zone { bottom: 82px; left: 14px; width: 98px; height: 98px; }
+      .dash-btn { bottom: 90px; right: 14px; width: 62px; height: 62px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Live 3D Sculpted Marble Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Floating macOS Liquid Glass Bar -->
+  <header class="macos-bar">
+    <div class="bar-left">
+      <div class="traffic-lights" aria-hidden="true">
+        <span class="tl r"></span>
+        <span class="tl y"></span>
+        <span class="tl g"></span>
+      </div>
+      <span class="brand-mark">Steal a Second</span>
+      <span class="bar-divider"></span>
+      <span class="rank-chip" id="rankChip">Ranked · Target $8,000</span>
+    </div>
+    <div class="bar-right">
+      <button class="bar-btn" id="menuBtn">Menu</button>
+      <button class="bar-btn" id="camBtn">Iso View</button>
+      <button class="bar-btn" id="soundBtn">Sound On</button>
+    </div>
+  </header>
+
+  <!-- Floating Liquid Glass Score Cards -->
+  <div class="hud-rail">
+    <div class="glass-card">
+      <div class="metric">
+        <span class="metric-label">Banked</span>
+        <span class="metric-val emerald" id="bankVal">$0</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric">
+        <span class="metric-label">Carrying</span>
+        <span class="metric-val gold" id="carryVal">$0</span>
+      </div>
+    </div>
+    <div class="glass-card">
+      <div class="metric">
+        <span class="metric-label">Combo</span>
+        <span class="metric-val" id="comboVal">1.0×</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric">
+        <span class="metric-label">Bag</span>
+        <span class="metric-val" id="bagVal">0/2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apple Dynamic Island — Competitive Timer & Live Status -->
+  <div class="dynamic-island" id="islandPill">
+    <span class="island-pulse"></span>
+    <span class="island-timer" id="runTimer">60.0s</span>
+    <span class="island-sep"></span>
+    <span class="island-msg" id="islandText">Steal relics · Bank at the Coupe</span>
+  </div>
+
+  <div class="toast" id="toastEl"></div>
+  <div class="float-layer" id="floatLayer"></div>
+  <div class="flash-layer" id="flashLayer"></div>
+
+  <!-- Ceramic Thumb Joystick -->
+  <div class="joystick-zone" id="joystickZone" aria-label="Move Joystick">
+    <div class="joystick-knob" id="joystickKnob"></div>
+  </div>
+
+  <!-- Tactile Dash Button -->
+  <button class="dash-btn" id="dashBtn" title="Dash (Shift)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span id="dashLabel">Dash</span>
+  </button>
+
+  <!-- macOS Liquid Glass Floating Upgrade Dock -->
+  <nav class="macos-dock" aria-label="Heist Upgrades">
+    <button class="dock-item" data-upg="boots">
+      <span class="dock-icon"><svg viewBox="0 0 24 24"><path d="M13 4v6l5 3v3H4v-2l5-2V4h4z"/><path d="M4 19h14"/></svg></span>
+      <span class="dock-name">Boots</span>
+      <span class="dock-cost">$400</span>
+    </button>
+    <button class="dock-item" data-upg="bag">
+      <span class="dock-icon"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+      <span class="dock-name">Vault Bag</span>
+      <span class="dock-cost">$750</span>
+    </button>
+    <button class="dock-item" data-upg="coupe">
+      <span class="dock-icon"><svg viewBox="0 0 24 24"><path d="M3 15l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 10l2 5v2h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5"/></svg></span>
+      <span class="dock-name">Coupe</span>
+      <span class="dock-cost">$1.2k</span>
+    </button>
+    <div class="dock-sep"></div>
+    <button class="dock-item" data-upg="freeze">
+      <span class="dock-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg></span>
+      <span class="dock-name">Freeze</span>
+      <span class="dock-cost">$600</span>
+    </button>
+  </nav>
+
+  <!-- Start / Ranked Results Liquid Glass Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop">
+    <div class="ios-sheet" id="sheetCard">
+      <div class="sheet-eyebrow" id="sheetEyebrow">60-Second Ranked Heist</div>
+      <div class="best-pill" id="bestPill">Personal Best · $0</div>
+      <div id="medalWrap"></div>
+      <h1 class="sheet-title" id="sheetTitle">Steal a Second</h1>
+      <p class="sheet-copy" id="sheetCopy">
+        Hack the brass Laser Override console, slip past sweeping security cameras, and bank relics at your Coupe before time runs out.
+      </p>
+      <div class="ios-segment" id="contractPicker" role="tablist" aria-label="Vault Contracts">
+        <button class="seg-btn active" data-contract="0">Atrium<span class="seg-sub">60s · 1.0×</span></button>
+        <button class="seg-btn" data-contract="1">Gallery<span class="seg-sub">65s · 1.35×</span></button>
+        <button class="seg-btn" data-contract="2">Sun Vault<span class="seg-sub">75s · 1.8×</span></button>
+      </div>
+      <div class="rival-board" id="rivalBoard"></div>
+      <button class="cta-secondary hidden" id="resumeBtn">Resume Heist</button>
+      <button class="cta-dark" id="startBtn">Start Ranked Heist</button>
+      <div class="sheet-hint">Thumb Joystick + Dash · or WASD / Arrows + Shift + E + Esc</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script>
+    (() => {
+      // Procedural Audio Synth
+      let audioCtx = null;
+      let soundOn = true;
+      const ensureAudio = () => {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      };
+      const tone = (f, d = 0.12, type = "sine", vol = 0.07, slide = null) => {
+        if (!soundOn) return;
+        try {
+          ensureAudio();
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(f, audioCtx.currentTime);
+          if (slide) o.frequency.exponentialRampToValueAtTime(slide, audioCtx.currentTime + d);
+          g.gain.setValueAtTime(vol, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + d);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); o.stop(audioCtx.currentTime + d);
+        } catch (_) {}
+      };
+      const sfxGrab = () => {
+        tone(587.3, 0.1, "sine", 0.08);
+        setTimeout(() => tone(880, 0.13, "sine", 0.08), 55);
+        setTimeout(() => tone(1174.6, 0.16, "triangle", 0.07), 115);
+      };
+      const sfxBank = () => [523, 659, 784, 1046.5].forEach((f, i) => setTimeout(() => tone(f, 0.16, "sine", 0.08), i * 65));
+      const sfxBust = () => { tone(210, 0.24, "triangle", 0.09, 92); setTimeout(() => tone(135, 0.28, "sine", 0.08, 68), 110); };
+      const sfxDash = () => tone(360, 0.13, "sine", 0.06, 760);
+      const sfxFreeze = () => tone(940, 0.34, "sine", 0.07, 310);
+      const sfxUpg = () => { tone(493.8, 0.09, "triangle", 0.08); setTimeout(() => tone(739.9, 0.15, "triangle", 0.08), 65); };
+
+      // UI Refs
+      const canvas = document.getElementById("gameCanvas");
+      const bankVal = document.getElementById("bankVal");
+      const carryVal = document.getElementById("carryVal");
+      const comboVal = document.getElementById("comboVal");
+      const bagVal = document.getElementById("bagVal");
+      const rankChip = document.getElementById("rankChip");
+      const islandPill = document.getElementById("islandPill");
+      const runTimerEl = document.getElementById("runTimer");
+      const islandText = document.getElementById("islandText");
+      const toastEl = document.getElementById("toastEl");
+      const floatLayer = document.getElementById("floatLayer");
+      const flashLayer = document.getElementById("flashLayer");
+
+      const spawnFloat = (worldPos, text, cls = "") => {
+        const v = worldPos.clone();
+        v.y += 2.0;
+        v.project(camera);
+        const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+        const el = document.createElement("div");
+        el.className = "float-pop " + cls;
+        el.textContent = text;
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        floatLayer.appendChild(el);
+        setTimeout(() => el.remove(), 960);
+      };
+
+      const CONTRACTS = [
+        { name: "Atrium", duration: 60, payout: 1.0, laserSpd: 1.0, camSpd: 0.75 },
+        { name: "Gallery", duration: 65, payout: 1.35, laserSpd: 1.28, camSpd: 1.05 },
+        { name: "Sun Vault", duration: 75, payout: 1.8, laserSpd: 1.55, camSpd: 1.35 }
+      ];
+      let selectedContract = 0;
+      document.querySelectorAll(".seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedContract = Number(btn.dataset.contract);
+          document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+          tone(560, 0.06, "sine", 0.05);
+        });
+      });
+      const sheetBackdrop = document.getElementById("sheetBackdrop");
+      const sheetEyebrow = document.getElementById("sheetEyebrow");
+      const medalWrap = document.getElementById("medalWrap");
+      const sheetTitle = document.getElementById("sheetTitle");
+      const sheetCopy = document.getElementById("sheetCopy");
+      const rivalBoard = document.getElementById("rivalBoard");
+      const startBtn = document.getElementById("startBtn");
+      const camBtn = document.getElementById("camBtn");
+      const soundBtn = document.getElementById("soundBtn");
+      const dashBtn = document.getElementById("dashBtn");
+
+      let toastTimer = null;
+      const showToast = (msg) => {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+      };
+      const flash = (cls) => {
+        flashLayer.className = "flash-layer " + cls;
+        setTimeout(() => { flashLayer.className = "flash-layer"; }, 260);
+      };
+
+      // Competitive Rivals
+      const rivals = [
+        { name: "V. Laurent (S-Rank)", score: 11500 },
+        { name: "Sora K. (A-Rank)", score: 8000 },
+        { name: "M. Sterling (B-Rank)", score: 4800 },
+        { name: "E. Vance (C-Rank)", score: 2200 }
+      ];
+      let bestScore = Number(localStorage.getItem("sas_best") || 0);
+
+      const renderRivals = (myScore = null) => {
+        const list = rivals.map(r => ({ ...r, me: false }));
+        const playerScore = myScore !== null ? myScore : bestScore;
+        list.push({ name: "You (Munira001)", score: playerScore, me: true });
+        list.sort((a, b) => b.score - a.score);
+        rivalBoard.innerHTML =
+          `<div class="rival-head"><span>Vault Leaderboard</span><span>60s Haul</span></div>` +
+          list.slice(0, 5).map((r, i) =>
+            `<div class="rival-row ${r.me ? "me" : ""}">
+              <span class="rival-rank"><span>#${i + 1}</span><span>${r.name}</span></span>
+              <span>$${r.score.toLocaleString()}</span>
+            </div>`
+          ).join("");
+      };
+      renderRivals();
+
+      // Game State
+      const state = {
+        mode: "menu", // menu | playing | ended
+        runTime: 60.0,
+        banked: 0,
+        carryingValue: 0,
+        carryingCount: 0,
+        combo: 1.0,
+        comboTimer: 0,
+        lockdown: 0,
+        freezeTime: 0,
+        freezeCd: 0,
+        laserOffTime: 0,
+        laserOffCd: 0,
+        slowMoTime: 0,
+        shakeTime: 0,
+        dashTime: 0,
+        dashCd: 0,
+        invuln: 0,
+        camMode: 0,
+        upgrades: {
+          boots: { owned: false, cost: 400 },
+          bag: { owned: false, cost: 750 },
+          coupe: { owned: false, cost: 1200 },
+          freeze: { owned: false, cost: 600 }
+        }
+      };
+
+      const maxBag = () => (state.upgrades.bag.owned ? 4 : 2);
+      const extractR = () => (state.upgrades.coupe.owned ? 4.3 : 3.0);
+
+      // THREE.JS RENDERER + PROCEDURAL STUDIO ENVIRONMENT
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.88;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xdcd3c3);
+      scene.fog = new THREE.FogExp2(0xdcd3c3, 0.014);
+
+      const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 140);
+      const resize = () => {
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+      };
+      resize();
+      window.addEventListener("resize", resize);
+
+      // Procedural Warm Studio Reflections (PMREM)
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xf6f0e4);
+      const envLight1 = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.MeshBasicMaterial({ color: 0xfff8eb, side: THREE.DoubleSide })
+      );
+      envLight1.position.set(0, 15, 0);
+      envLight1.rotation.x = Math.PI / 2;
+      envScene.add(envLight1);
+      const envLight2 = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 16),
+        new THREE.MeshBasicMaterial({ color: 0xf7d794, side: THREE.DoubleSide })
+      );
+      envLight2.position.set(16, 6, 8);
+      envLight2.lookAt(0, 0, 0);
+      envScene.add(envLight2);
+      scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+
+      // Golden-Hour Architectural Lighting
+      scene.add(new THREE.HemisphereLight(0xfff7e8, 0x8f806c, 0.72));
+      const sun = new THREE.DirectionalLight(0xfff1d6, 1.15);
+      sun.position.set(14, 26, 16);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.camera.near = 2;
+      sun.shadow.camera.far = 75;
+      sun.shadow.camera.left = -24;
+      sun.shadow.camera.right = 24;
+      sun.shadow.camera.top = 28;
+      sun.shadow.camera.bottom = -24;
+      sun.shadow.bias = -0.0004;
+      scene.add(sun);
+
+      const vaultSpot = new THREE.PointLight(0xf6c967, 2.2, 24);
+      vaultSpot.position.set(0, 5.5, -14.5);
+      scene.add(vaultSpot);
+
+      const alarmLight = new THREE.PointLight(0xe11d48, 0, 36);
+      alarmLight.position.set(0, 9, -4);
+      scene.add(alarmLight);
+
+      // PROCEDURAL LUXURY TRAVERTINE MARBLE TEXTURE
+      const createMarbleTexture = (base, vein1, vein2) => {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Soft organic travertine waves
+        for (let i = 0; i < 42; i++) {
+          ctx.beginPath();
+          let y = Math.random() * 512;
+          ctx.moveTo(0, y);
+          for (let x = 0; x <= 512; x += 32) {
+            y += Math.sin(x * 0.018 + i) * 7 + (Math.random() - 0.5) * 6;
+            ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = i % 3 === 0 ? vein2 : vein1;
+          ctx.lineWidth = i % 4 === 0 ? 2.4 : 1.1;
+          ctx.stroke();
+        }
+        // Subtle architectural tile seams
+        ctx.strokeStyle = "rgba(184, 132, 36, 0.22)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, 510, 510);
+        ctx.beginPath();
+        ctx.moveTo(256, 0); ctx.lineTo(256, 512);
+        ctx.moveTo(0, 256); ctx.lineTo(512, 256);
+        ctx.stroke();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      };
+
+      const marbleFloorTex = createMarbleTexture("#e3dacb", "rgba(118,104,84,0.48)", "rgba(184,132,36,0.42)");
+      marbleFloorTex.repeat.set(7, 11);
+
+      const marbleFloorMat = new THREE.MeshPhysicalMaterial({
+        map: marbleFloorTex,
+        roughness: 0.22,
+        metalness: 0.05,
+        clearcoat: 0.78,
+        clearcoatRoughness: 0.14
+      });
+
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(28, 42), marbleFloorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Materials: Brushed Champagne Gold, Sculpted Ivory Marble, Crystal Glass
+      const brassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xd4a243,
+        roughness: 0.2,
+        metalness: 0.92,
+        clearcoat: 0.4
+      });
+      const columnMarbleMat = new THREE.MeshPhysicalMaterial({
+        color: 0xf7f3eb,
+        roughness: 0.24,
+        metalness: 0.02,
+        clearcoat: 0.45
+      });
+      const obsidianMat = new THREE.MeshPhysicalMaterial({
+        color: 0x1c1b1a,
+        roughness: 0.22,
+        metalness: 0.35,
+        clearcoat: 0.8
+      });
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        roughness: 0.06,
+        metalness: 0.0,
+        transmission: 0.82,
+        transparent: true,
+        opacity: 0.38,
+        ior: 1.45
+      });
+
+      // Inlaid Brass Architectural Compass Rings & Center Promenade
+      const promenade = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.4, 28),
+        new THREE.MeshPhysicalMaterial({ color: 0xeae1d0, roughness: 0.25, clearcoat: 0.5 })
+      );
+      promenade.rotation.x = -Math.PI / 2;
+      promenade.position.set(0, 0.012, -1.5);
+      promenade.receiveShadow = true;
+      scene.add(promenade);
+
+      [-1.75, 1.75].forEach(x => {
+        const inlay = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 28), brassMat);
+        inlay.rotation.x = -Math.PI / 2;
+        inlay.position.set(x, 0.018, -1.5);
+        scene.add(inlay);
+      });
+
+      // Giant Inlaid Brass Observatory Sundial in Center Floor
+      [3.8, 5.4].forEach(rad => {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(rad - 0.06, rad, 64), brassMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(0, 0.02, -4.5);
+        scene.add(ring);
+      });
+
+      // Low Sunlit Marble Balustrade Walls
+      const addMarbleWall = (w, h, d, x, z) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), columnMarbleMat);
+        m.position.set(x, h / 2, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        scene.add(m);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.12, d + 0.14), brassMat);
+        cap.position.set(x, h + 0.06, z);
+        scene.add(cap);
+      };
+      addMarbleWall(24, 2.2, 0.9, 0, -18.5);
+      addMarbleWall(0.9, 1.4, 36, -12.2, 0);
+      addMarbleWall(0.9, 1.4, 36, 12.2, 0);
+
+      // Sculpted Classical Marble Columns with Brass Fluted Rings (Cover Obstacles)
+      const obstacles = [];
+      [[-6.8, 4.5], [6.8, 4.5], [-6.8, -3.5], [6.8, -3.5], [-6.8, -11.5], [6.8, -11.5]].forEach(([x, z]) => {
+        const g = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.45, 1.75), columnMarbleMat);
+        base.position.y = 0.225;
+        base.castShadow = true;
+        base.receiveShadow = true;
+        g.add(base);
+
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.76, 4.8, 24), columnMarbleMat);
+        shaft.position.y = 2.85;
+        shaft.castShadow = true;
+        shaft.receiveShadow = true;
+        g.add(shaft);
+
+        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.06, 10, 28), brassMat);
+        ring1.rotation.x = Math.PI / 2;
+        ring1.position.y = 0.55;
+        g.add(ring1);
+
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.07, 10, 28), brassMat);
+        ring2.rotation.x = Math.PI / 2;
+        ring2.position.y = 5.15;
+        g.add(ring2);
+
+        g.position.set(x, 0, z);
+        scene.add(g);
+        obstacles.push({ x, z, r: 0.95 });
+      });
+
+      // Monumental Golden Vault Arch behind the Imperial Crown
+      const grandArch = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.22, 18, 56, Math.PI), brassMat);
+      grandArch.position.set(0, 1.6, -17.6);
+      grandArch.castShadow = true;
+      scene.add(grandArch);
+
+      // SCULPTED PEARL-WHITE LUXURY GETAWAY COUPE (South Courtyard)
+      const coupe = new THREE.Group();
+      const pearlMat = new THREE.MeshPhysicalMaterial({
+        color: 0xfbfaf7,
+        roughness: 0.14,
+        metalness: 0.18,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08
+      });
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.72, 1.85), pearlMat);
+      chassis.position.y = 0.62;
+      chassis.castShadow = true;
+      coupe.add(chassis);
+
+      const cabin = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.75, 1.15, 0.62, 16),
+        new THREE.MeshPhysicalMaterial({ color: 0x1e2430, roughness: 0.08, metalness: 0.4, clearcoat: 1.0 })
+      );
+      cabin.scale.set(1.45, 1, 0.76);
+      cabin.position.set(0, 1.24, 0.05);
+      cabin.castShadow = true;
+      coupe.add(cabin);
+
+      const trimBar = new THREE.Mesh(
+        new THREE.BoxGeometry(3.86, 0.08, 1.9),
+        brassMat
+      );
+      trimBar.position.y = 0.48;
+      coupe.add(trimBar);
+
+      const ledBar = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 0.09, 0.08),
+        new THREE.MeshBasicMaterial({ color: 0xfff3c4 })
+      );
+      ledBar.position.set(0, 0.72, -0.94);
+      coupe.add(ledBar);
+
+      [[-1.2, 0.34, 0.92], [1.2, 0.34, 0.92], [-1.2, 0.34, -0.92], [1.2, 0.34, -0.92]].forEach(([x, y, z]) => {
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 20), obsidianMat);
+        tire.rotation.x = Math.PI / 2;
+        tire.position.set(x, y, z);
+        coupe.add(tire);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.26, 12), brassMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(x, y, z);
+        coupe.add(rim);
+      });
+      coupe.position.set(0, 0, 14.8);
+      scene.add(coupe);
+
+      // Golden Courtyard Extraction Halo
+      const extractRing = new THREE.Mesh(
+        new THREE.RingGeometry(2.75, 3.02, 64),
+        new THREE.MeshBasicMaterial({ color: 0xc8922d, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
+      );
+      extractRing.rotation.x = -Math.PI / 2;
+      extractRing.position.set(0, 0.03, 12.1);
+      scene.add(extractRing);
+
+      // ARTICULATED ANIMATED 3D HUMAN HEIST RUNNER
+      const player = new THREE.Group();
+      const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xe6b89c, roughness: 0.42, metalness: 0.02 });
+      const hairMat = new THREE.MeshPhysicalMaterial({ color: 0x1a1412, roughness: 0.32, metalness: 0.15, clearcoat: 0.4 });
+      const suitMat = new THREE.MeshPhysicalMaterial({ color: 0x1e1d20, roughness: 0.34, metalness: 0.2, clearcoat: 0.25 });
+      const pantsMat = new THREE.MeshPhysicalMaterial({ color: 0x2a292e, roughness: 0.45, metalness: 0.1 });
+
+      const humanRig = new THREE.Group();
+      player.add(humanRig);
+
+      // Torso / Tailored Heist Jacket
+      const upperBody = new THREE.Group();
+      upperBody.position.y = 0.88;
+      humanRig.add(upperBody);
+
+      const jacket = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.58, 0.28), suitMat);
+      jacket.position.y = 0.29;
+      jacket.castShadow = true;
+      upperBody.add(jacket);
+
+      // Gold belt & collar lapel
+      const belt = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.07, 0.3), brassMat);
+      belt.position.y = 0.05;
+      upperBody.add(belt);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20), brassMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 0.58;
+      upperBody.add(collar);
+
+      // Neck & Head
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.12, 12), skinMat);
+      neck.position.y = 0.64;
+      upperBody.add(neck);
+
+      const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), skinMat);
+      pHead.position.y = 0.86;
+      pHead.castShadow = true;
+      upperBody.add(pHead);
+
+      // Sculpted Hair + High Ponytail
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.235, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+      hairCap.position.set(0, 0.89, 0.02);
+      upperBody.add(hairCap);
+      const ponytail = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 12), hairMat);
+      ponytail.position.set(0, 0.82, 0.25);
+      ponytail.rotation.x = 0.65;
+      upperBody.add(ponytail);
+
+      // Sleek Gold-Rimmed Shades / Visor
+      const shades = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.1), brassMat);
+      shades.position.set(0, 0.88, -0.18);
+      upperBody.add(shades);
+
+      // Articulated Left & Right Arms
+      const makeArm = (xSide) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(xSide * 0.33, 0.52, 0);
+        const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.24, 6, 10), suitMat);
+        upperArm.position.y = -0.16;
+        upperArm.castShadow = true;
+        pivot.add(upperArm);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), skinMat);
+        hand.position.y = -0.34;
+        pivot.add(hand);
+        upperBody.add(pivot);
+        return pivot;
+      };
+      const leftArm = makeArm(-1);
+      const rightArm = makeArm(1);
+
+      // Articulated Left & Right Legs + Pearl Sneakers
+      const makeLeg = (xSide) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(xSide * 0.14, 0.86, 0);
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.44, 6, 10), pantsMat);
+        leg.position.y = -0.34;
+        leg.castShadow = true;
+        pivot.add(leg);
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.28), pearlMat);
+        shoe.position.set(0, -0.74, -0.05);
+        shoe.castShadow = true;
+        pivot.add(shoe);
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.035, 0.29), brassMat);
+        sole.position.set(0, -0.8, -0.05);
+        pivot.add(sole);
+        humanRig.add(pivot);
+        return pivot;
+      };
+      const leftLeg = makeLeg(-1);
+      const rightLeg = makeLeg(1);
+
+      // Golden Relic Backpack (visible when carrying stolen loot)
+      const lootSatchel = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.24), brassMat);
+      lootSatchel.position.set(0, 0.34, 0.24);
+      lootSatchel.visible = false;
+      upperBody.add(lootSatchel);
+
+      player.position.set(0, 0, 11.2);
+      scene.add(player);
+
+      // 6 HIGH-CRAFT 3D RELICS INSIDE CRYSTAL GLASS VITRINE DOMES
+      const relicDefs = [
+        { name: "Diamond Chronometer", value: 350, x: -4.4, z: 6.2, color: 0x38bdf8, type: "diamond" },
+        { name: "Ruby Fabergé Egg", value: 550, x: 4.4, z: 6.2, color: 0xe11d48, type: "diamond" },
+        { name: "Emerald Sundial", value: 950, x: -5.2, z: -2.0, color: 0x10b981, type: "gimbal" },
+        { name: "Rose-Gold Astrolabe", value: 1350, x: 5.2, z: -2.0, color: 0xd97706, type: "gimbal" },
+        { name: "Sapphire Orrery", value: 1850, x: -3.8, z: -10.4, color: 0x4f46e5, type: "gimbal" },
+        { name: "Imperial Sun Crown", value: 3200, x: 0, z: -14.8, color: 0xeab308, type: "crown" }
+      ];
+
+      const relics = [];
+      const spawnRelics = () => {
+        relics.forEach(r => scene.remove(r.group));
+        relics.length = 0;
+
+        relicDefs.forEach((def, idx) => {
+          const g = new THREE.Group();
+          // Nero Marquina dark marble gallery plinth for luxury contrast
+          const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.84, 0.82, 24), obsidianMat);
+          plinth.position.y = 0.41;
+          plinth.castShadow = true;
+          plinth.receiveShadow = true;
+          g.add(plinth);
+
+          const plinthRim = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.04, 10, 28), brassMat);
+          plinthRim.rotation.x = Math.PI / 2;
+          plinthRim.position.y = 0.82;
+          g.add(plinthRim);
+
+          // Crystal glass vitrine dome
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.7, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), glassMat);
+          dome.position.y = 1.28;
+          g.add(dome);
+          const cylGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.69, 0.69, 0.52, 24, 1, true), glassMat);
+          cylGlass.position.y = 1.06;
+          g.add(cylGlass);
+
+          // Sculpted 3D Relic
+          const relicObj = new THREE.Group();
+          const gemMat = new THREE.MeshPhysicalMaterial({
+            color: def.color,
+            emissive: def.color,
+            emissiveIntensity: 0.28,
+            roughness: 0.08,
+            metalness: 0.35,
+            clearcoat: 1.0
+          });
+          if (def.type === "crown") {
+            const k = new THREE.Mesh(new THREE.TorusKnotGeometry(0.32, 0.09, 64, 10), brassMat);
+            const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), gemMat);
+            relicObj.add(k, core);
+          } else if (def.type === "gimbal") {
+            const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.05, 12, 28), brassMat);
+            const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.04, 12, 24), brassMat);
+            r2.rotation.y = Math.PI / 2;
+            const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), gemMat);
+            relicObj.add(r1, r2, core);
+          } else {
+            const d1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), gemMat);
+            const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.03, 10, 24), brassMat);
+            r1.rotation.x = Math.PI / 2;
+            relicObj.add(d1, r1);
+          }
+          relicObj.position.y = 1.38;
+          g.add(relicObj);
+
+          g.position.set(def.x, 0, def.z);
+          scene.add(g);
+          relics.push({ ...def, idx, group: g, relicObj, dome, cylGlass, taken: false });
+        });
+      };
+      spawnRelics();
+
+      // RUBY OPTICAL LASERS WITH BRASS TURRET EMITTERS
+      const lasers = [];
+      [
+        { zBase: 1.6, amp: 2.2, speed: 1.45, phase: 0, width: 10.6 },
+        { zBase: -6.6, amp: 2.6, speed: 1.85, phase: Math.PI, width: 11.4 }
+      ].forEach(ld => {
+        const g = new THREE.Group();
+        const beam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.055, 0.055, ld.width, 12),
+          new THREE.MeshBasicMaterial({ color: 0xe11d48 })
+        );
+        beam.rotation.z = Math.PI / 2;
+        beam.position.y = 0.92;
+        g.add(beam);
+
+        [-ld.width / 2, ld.width / 2].forEach(ex => {
+          const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1.15, 16), brassMat);
+          turret.position.set(ex, 0.58, 0);
+          turret.castShadow = true;
+          g.add(turret);
+        });
+
+        g.position.set(0, 0, ld.zBase);
+        scene.add(g);
+        lasers.push({ ...ld, group: g, beam, z: ld.zBase });
+      });
+
+      // INTERACTIVE 3D BRASS LASER OVERRIDE CONSOLE (East Alcove)
+      const consoleGroup = new THREE.Group();
+      const cStand = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.56, 1.05, 18), obsidianMat);
+      cStand.position.y = 0.525;
+      cStand.castShadow = true;
+      consoleGroup.add(cStand);
+      const cRim = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.045, 10, 24), brassMat);
+      cRim.rotation.x = Math.PI / 2;
+      cRim.position.y = 1.05;
+      consoleGroup.add(cRim);
+      const cCrystalMat = new THREE.MeshPhysicalMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.9, roughness: 0.12 });
+      const cCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), cCrystalMat);
+      cCrystal.position.y = 1.48;
+      consoleGroup.add(cCrystal);
+      const cRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.82, 0.98, 32),
+        new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+      );
+      cRing.rotation.x = -Math.PI / 2;
+      cRing.position.y = 0.03;
+      consoleGroup.add(cRing);
+      consoleGroup.position.set(9.2, 0, -2.0);
+      scene.add(consoleGroup);
+
+      // 2 WALL-MOUNTED 3D SWEEPING SECURITY CAMERAS
+      const secCams = [];
+      [
+        { x: -11.4, z: -1.6, baseAngle: Math.PI / 2, sweep: 0.62, phase: 0 },
+        { x: 11.4, z: -9.6, baseAngle: -Math.PI / 2, sweep: 0.62, phase: Math.PI }
+      ].forEach(cd => {
+        const g = new THREE.Group();
+        const mount = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.32, 0.45), brassMat);
+        mount.position.y = 2.0;
+        g.add(mount);
+        const lens = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe11d48 }));
+        lens.position.set(0, 1.9, 0.22);
+        g.add(lens);
+        const camConeGeo = new THREE.ConeGeometry(1.9, 6.2, 24, 1, true);
+        camConeGeo.translate(0, -3.1, 0);
+        camConeGeo.rotateX(-Math.PI / 2);
+        const camCone = new THREE.Mesh(
+          camConeGeo,
+          new THREE.MeshBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+        );
+        camCone.position.set(0, 0.16, 0.2);
+        g.add(camCone);
+        g.position.set(cd.x, 0, cd.z);
+        scene.add(g);
+        secCams.push({ ...cd, group: g, cone: camCone });
+      });
+
+      // BRUSHED-BRASS & OBSIDIAN CLOCKWORK AUTOMATON (Grand Vault Guard)
+      const sentinel = new THREE.Group();
+      const sCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), obsidianMat);
+      sCore.position.y = 1.2;
+      sCore.castShadow = true;
+      sentinel.add(sCore);
+
+      const sRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 12, 32), brassMat);
+      sRing1.position.y = 1.2;
+      sentinel.add(sRing1);
+
+      const sEye = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xe11d48 })
+      );
+      sEye.position.set(0, 1.35, 0.48);
+      sentinel.add(sEye);
+
+      const coneGeo = new THREE.ConeGeometry(2.3, 4.5, 28, 1, true);
+      coneGeo.translate(0, -2.25, 0);
+      coneGeo.rotateX(-Math.PI / 2);
+      const sCone = new THREE.Mesh(
+        coneGeo,
+        new THREE.MeshBasicMaterial({ color: 0xe11d48, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+      );
+      sCone.position.set(0, 0.18, 0.2);
+      sentinel.add(sCone);
+
+      sentinel.position.set(0, 0, -11.8);
+      scene.add(sentinel);
+      let sentinelAngle = 0;
+
+      // Floating Golden Dust Motes (Live Ambient Macro Animation)
+      const moteCount = 90;
+      const motePos = new Float32Array(moteCount * 3);
+      for (let i = 0; i < moteCount; i++) {
+        motePos[i * 3] = (Math.random() - 0.5) * 24;
+        motePos[i * 3 + 1] = 0.6 + Math.random() * 6.5;
+        motePos[i * 3 + 2] = (Math.random() - 0.5) * 34;
+      }
+      const moteGeo = new THREE.BufferGeometry();
+      moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+      const motes = new THREE.Points(
+        moteGeo,
+        new THREE.PointsMaterial({ color: 0xd4a243, size: 0.11, transparent: true, opacity: 0.6 })
+      );
+      scene.add(motes);
+
+      // Particle Bursts
+      const particles = [];
+      const burst = (pos, colorHex, count = 16) => {
+        const geo = new THREE.OctahedronGeometry(0.11, 0);
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+        for (let i = 0; i < count; i++) {
+          const m = new THREE.Mesh(geo, mat);
+          m.position.copy(pos);
+          m.position.y += 1.05;
+          scene.add(m);
+          particles.push({
+            mesh: m,
+            vx: (Math.random() - 0.5) * 6.5,
+            vy: 2.6 + Math.random() * 4.2,
+            vz: (Math.random() - 0.5) * 6.5,
+            life: 0.65 + Math.random() * 0.35
+          });
+        }
+      };
+
+      // INPUT (Keyboard + Ceramic Thumb Joystick)
+      const keys = {};
+      window.addEventListener("keydown", e => {
+        keys[e.code] = true;
+        if (e.code === "ShiftLeft" || e.code === "ShiftRight") doDash();
+        if (e.code === "KeyE" || e.code === "Space") doFreeze();
+        if (e.code === "Escape") togglePauseMenu();
+      });
+      window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+      const joyZone = document.getElementById("joystickZone");
+      const joyKnob = document.getElementById("joystickKnob");
+      const joy = { x: 0, y: 0, active: false, id: null };
+      const moveJoy = (cx, cy) => {
+        const r = joyZone.getBoundingClientRect();
+        const maxR = r.width * 0.36;
+        let dx = cx - (r.left + r.width / 2);
+        let dy = cy - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy);
+        if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joy.x = dx / maxR;
+        joy.y = dy / maxR;
+      };
+      joyZone.addEventListener("pointerdown", e => {
+        joyZone.setPointerCapture(e.pointerId);
+        joy.active = true; joy.id = e.pointerId;
+        moveJoy(e.clientX, e.clientY);
+      });
+      joyZone.addEventListener("pointermove", e => { if (joy.active && e.pointerId === joy.id) moveJoy(e.clientX, e.clientY); });
+      const endJoy = () => { joy.active = false; joy.x = 0; joy.y = 0; joyKnob.style.transform = "translate(0px,0px)"; };
+      joyZone.addEventListener("pointerup", endJoy);
+      joyZone.addEventListener("pointercancel", endJoy);
+
+      const doDash = () => {
+        if (state.mode !== "playing" || state.dashCd > 0) return;
+        state.dashTime = 0.25;
+        state.dashCd = 1.9;
+        sfxDash();
+        burst(player.position, 0xd4a243, 10);
+      };
+      dashBtn.addEventListener("click", doDash);
+
+      const doFreeze = () => {
+        if (state.mode !== "playing" || !state.upgrades.freeze.owned) return;
+        if (state.freezeCd > 0) { showToast(`Freeze ready in ${Math.ceil(state.freezeCd)}s`); return; }
+        state.freezeTime = 4.5;
+        state.freezeCd = 10.5;
+        sfxFreeze();
+        showToast("Time Frozen — Lasers & Automaton paused");
+      };
+
+      // Sync UI
+      const syncUI = () => {
+        bankVal.textContent = "$" + state.banked.toLocaleString();
+        carryVal.textContent = "$" + Math.round(state.carryingValue).toLocaleString();
+        comboVal.textContent = state.combo.toFixed(1) + "×";
+        bagVal.textContent = `${state.carryingCount}/${maxBag()}`;
+        runTimerEl.textContent = `${Math.max(0, state.runTime).toFixed(1)}s`;
+
+        const nextRival = [...rivals].reverse().find(r => r.score > state.banked);
+        rankChip.textContent = nextRival
+          ? `Beat ${nextRival.name.split(" ")[0]} · $${nextRival.score.toLocaleString()}`
+          : "Rank #1 · New Vault Record";
+
+        ["boots", "bag", "coupe", "freeze"].forEach(k => {
+          const el = document.querySelector(`[data-upg="${k}"]`);
+          const u = state.upgrades[k];
+          el.classList.remove("ready", "owned", "locked");
+          if (u.owned) {
+            el.classList.add("owned");
+            el.querySelector(".dock-cost").textContent =
+              k === "freeze" ? (state.freezeCd > 0 ? `${Math.ceil(state.freezeCd)}s` : "USE [E]") : "ACTIVE";
+          } else if (state.banked >= u.cost) {
+            el.classList.add("ready");
+          } else {
+            el.classList.add("locked");
+          }
+        });
+        dashBtn.classList.toggle("cooldown", state.dashCd > 0);
+        const dashLbl = document.getElementById("dashLabel");
+        if (dashLbl) dashLbl.textContent = state.dashCd > 0 ? `${state.dashCd.toFixed(1)}s` : "Dash";
+        const bestPill = document.getElementById("bestPill");
+        if (bestPill) bestPill.textContent = `Personal Best · $${Math.max(bestScore, state.banked).toLocaleString()}`;
+      };
+
+      document.querySelectorAll(".dock-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.upg;
+          const u = state.upgrades[k];
+          if (u.owned) { if (k === "freeze") doFreeze(); return; }
+          if (state.banked < u.cost) { showToast(`Bank $${u.cost.toLocaleString()} to unlock`); return; }
+          state.banked -= u.cost;
+          u.owned = true;
+          sfxUpg();
+          if (k === "boots") showToast("Boots equipped — +25% speed");
+          if (k === "bag") showToast("Vault Bag — 4 relic slots + 1.25× value");
+          if (k === "coupe") { showToast("Coupe tuned — wider extraction halo"); extractRing.scale.set(1.42, 1.42, 1); }
+          if (k === "freeze") showToast("Time Freeze unlocked — tap Freeze or press E");
+          syncUI();
+        });
+      });
+
+      const menuBtn = document.getElementById("menuBtn");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const togglePauseMenu = () => {
+        if (state.mode === "playing") {
+          state.mode = "paused";
+          sheetEyebrow.textContent = `${CONTRACTS[selectedContract].name} · Paused (${Math.ceil(state.runTime)}s left)`;
+          medalWrap.innerHTML = "";
+          sheetTitle.textContent = "Heist Paused";
+          sheetCopy.textContent = "Resume your active run or pick a different Vault Contract below.";
+          renderRivals(state.banked);
+          resumeBtn.classList.remove("hidden");
+          startBtn.textContent = "Restart Contract";
+          sheetBackdrop.classList.remove("hidden");
+          menuBtn.textContent = "Resume";
+        } else if (state.mode === "paused") {
+          state.mode = "playing";
+          resumeBtn.classList.add("hidden");
+          sheetBackdrop.classList.add("hidden");
+          menuBtn.textContent = "Menu";
+        }
+      };
+      menuBtn.addEventListener("click", () => {
+        if (state.mode === "playing" || state.mode === "paused") {
+          togglePauseMenu();
+        } else {
+          sheetBackdrop.classList.remove("hidden");
+        }
+      });
+      resumeBtn.addEventListener("click", () => {
+        if (state.mode === "paused") togglePauseMenu();
+      });
+      document.querySelector(".traffic-lights")?.addEventListener("click", () => {
+        if (state.mode === "playing" || state.mode === "paused") togglePauseMenu();
+      });
+
+      camBtn.addEventListener("click", () => {
+        state.camMode = state.camMode === 0 ? 1 : 0;
+        camBtn.textContent = state.camMode === 0 ? "Iso View" : "Macro 3D";
+      });
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? "Sound On" : "Muted";
+      });
+
+      const resetRun = () => {
+        const c = CONTRACTS[selectedContract];
+        state.mode = "playing";
+        state.runTime = c.duration;
+        state.banked = 0;
+        state.carryingValue = 0;
+        state.carryingCount = 0;
+        state.combo = 1.0;
+        state.comboTimer = 0;
+        state.lockdown = 0;
+        state.freezeTime = 0;
+        state.freezeCd = 0;
+        state.laserOffTime = 0;
+        state.laserOffCd = 0;
+        state.slowMoTime = 0;
+        state.shakeTime = 0;
+        state.dashTime = 0;
+        state.dashCd = 0;
+        state.invuln = 0;
+        Object.values(state.upgrades).forEach(u => { u.owned = false; });
+        document.querySelector('[data-upg="boots"] .dock-cost').textContent = "$400";
+        document.querySelector('[data-upg="bag"] .dock-cost').textContent = "$750";
+        document.querySelector('[data-upg="coupe"] .dock-cost').textContent = "$1.2k";
+        document.querySelector('[data-upg="freeze"] .dock-cost').textContent = "$600";
+        extractRing.scale.set(1, 1, 1);
+        lootSatchel.visible = false;
+        player.position.set(0, 0, 11.2);
+        camera.position.set(0, 14.2, 24.4);
+        camera.lookAt(0, 0.9, 8.2);
+        spawnRelics();
+        resumeBtn.classList.add("hidden");
+        menuBtn.textContent = "Menu";
+        sheetBackdrop.classList.add("hidden");
+        syncUI();
+      };
+
+      const finishRun = () => {
+        state.mode = "ended";
+        if (state.banked > bestScore) {
+          bestScore = state.banked;
+          localStorage.setItem("sas_best", String(bestScore));
+        }
+        const grade = state.banked >= 11500 ? "S" : state.banked >= 8000 ? "A" : state.banked >= 4800 ? "B" : "C";
+        sheetEyebrow.textContent = "Ranked Heist Complete";
+        medalWrap.innerHTML = `<div class="medal-badge">${grade}</div>`;
+        sheetTitle.textContent = `$${state.banked.toLocaleString()}`;
+        sheetCopy.textContent =
+          grade === "S"
+            ? "New Grand Observatory Record — you beat every rival on the board."
+            : "Chain faster steals to push your combo multiplier up to 3.0× and claim S-Rank.";
+        renderRivals(state.banked);
+        startBtn.textContent = "Run It Back";
+        sheetBackdrop.classList.remove("hidden");
+        sfxBank();
+      };
+
+      startBtn.addEventListener("click", () => {
+        ensureAudio();
+        tone(660, 0.12, "sine", 0.08);
+        resetRun();
+      });
+
+      const bust = (msg) => {
+        if (state.invuln > 0) return;
+        sfxBust();
+        flash("ruby");
+        const lost = Math.round(state.carryingValue);
+        state.carryingValue = 0;
+        state.carryingCount = 0;
+        state.combo = 1.0;
+        state.lockdown = 0;
+        state.invuln = 1.5;
+        lootSatchel.visible = false;
+        player.position.set(0, 0, 11.2);
+        showToast(lost > 0 ? `${msg} · Lost $${lost.toLocaleString()}` : msg);
+        spawnRelics();
+        syncUI();
+      };
+
+      // MAIN 3D ANIMATION LOOP
+      let last = performance.now();
+      let t = 0;
+      const camTarget = new THREE.Vector3();
+
+      const loop = (now) => {
+        requestAnimationFrame(loop);
+        const rawDt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (state.slowMoTime > 0) state.slowMoTime = Math.max(0, state.slowMoTime - rawDt);
+        if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - rawDt);
+        const dt = state.slowMoTime > 0 ? rawDt * 0.36 : rawDt;
+        t += dt;
+
+        // Ambient floating gold motes
+        motes.rotation.y = t * 0.02;
+
+        if (state.mode === "playing") {
+          state.runTime -= dt;
+          if (state.runTime <= 0) {
+            state.runTime = 0;
+            syncUI();
+            finishRun();
+          }
+
+          if (state.dashTime > 0) state.dashTime = Math.max(0, state.dashTime - dt);
+          if (state.dashCd > 0) state.dashCd = Math.max(0, state.dashCd - dt);
+          if (state.freezeTime > 0) state.freezeTime = Math.max(0, state.freezeTime - dt);
+          if (state.freezeCd > 0) state.freezeCd = Math.max(0, state.freezeCd - dt);
+          if (state.laserOffTime > 0) state.laserOffTime = Math.max(0, state.laserOffTime - dt);
+          if (state.laserOffCd > 0) state.laserOffCd = Math.max(0, state.laserOffCd - dt);
+          if (state.invuln > 0) state.invuln = Math.max(0, state.invuln - dt);
+          if (state.comboTimer > 0) {
+            state.comboTimer -= dt;
+            if (state.comboTimer <= 0) state.combo = 1.0;
+          }
+
+          // Movement
+          let mx = joy.x, mz = joy.y;
+          if (keys["KeyW"] || keys["ArrowUp"]) mz -= 1;
+          if (keys["KeyS"] || keys["ArrowDown"]) mz += 1;
+          if (keys["KeyA"] || keys["ArrowLeft"]) mx -= 1;
+          if (keys["KeyD"] || keys["ArrowRight"]) mx += 1;
+
+          const mag = Math.hypot(mx, mz);
+          if (mag > 0.05) {
+            mx /= Math.max(1, mag);
+            mz /= Math.max(1, mag);
+            let spd = state.upgrades.boots.owned ? 10.2 : 8.1;
+            if (state.dashTime > 0) spd *= 2.05;
+            let nx = Math.max(-11.0, Math.min(11.0, player.position.x + mx * spd * dt));
+            let nz = Math.max(-17.0, Math.min(13.2, player.position.z + mz * spd * dt));
+
+            for (const o of obstacles) {
+              const dx = nx - o.x, dz = nz - o.z;
+              const d = Math.hypot(dx, dz);
+              if (d < o.r + 0.45 && d > 0.001) {
+                nx = o.x + (dx / d) * (o.r + 0.45);
+                nz = o.z + (dz / d) * (o.r + 0.45);
+              }
+            }
+            player.position.x = nx;
+            player.position.z = nz;
+            player.rotation.y = Math.atan2(-mx, -mz);
+            // Articulated Human Sprint Cycle
+            const stride = Math.sin(t * (state.dashTime > 0 ? 24 : 15));
+            leftLeg.rotation.x = stride * 0.85;
+            rightLeg.rotation.x = -stride * 0.85;
+            leftArm.rotation.x = -stride * 0.9;
+            rightArm.rotation.x = stride * 0.9;
+            upperBody.rotation.x = state.dashTime > 0 ? -0.32 : -0.16;
+            humanRig.position.y = Math.abs(stride) * 0.12;
+          } else {
+            // Smooth Idle Breathing Pose
+            leftLeg.rotation.x *= 0.82;
+            rightLeg.rotation.x *= 0.82;
+            leftArm.rotation.x *= 0.82;
+            rightArm.rotation.x *= 0.82;
+            upperBody.rotation.x *= 0.82;
+            humanRig.position.y = Math.sin(t * 2.5) * 0.02;
+          }
+
+          // Grab Relics
+          for (const r of relics) {
+            if (r.taken) continue;
+            if (Math.hypot(player.position.x - r.x, player.position.z - r.z) < 1.4) {
+              if (state.carryingCount >= maxBag()) {
+                showToast("Bag full — return to the Coupe to bank");
+              } else {
+                r.taken = true;
+                r.relicObj.visible = false;
+                r.dome.visible = false;
+                r.cylGlass.visible = false;
+                state.carryingCount += 1;
+                state.combo = Math.min(3.0, +(state.combo + 0.25).toFixed(2));
+                state.comboTimer = 9.0;
+                const bagBonus = state.upgrades.bag.owned ? 1.25 : 1.0;
+                const contractBonus = CONTRACTS[selectedContract].payout;
+                const gain = Math.round(r.value * state.combo * bagBonus * contractBonus);
+                state.carryingValue += gain;
+                lootSatchel.visible = true;
+                if (state.lockdown <= 0) state.lockdown = 16;
+                if (r.type === "crown" || state.combo >= 2.0) {
+                  state.slowMoTime = 0.42;
+                  state.shakeTime = 0.22;
+                }
+                sfxGrab();
+                burst(r.group.position, r.color, 20);
+                spawnFloat(r.group.position, `+$${gain.toLocaleString()}`, "");
+                showToast(`${r.name} · +$${gain.toLocaleString()} (${state.combo.toFixed(1)}×)`);
+                syncUI();
+              }
+            }
+          }
+
+          // Interactive Laser Override Console Check
+          if (state.laserOffCd <= 0 && Math.hypot(player.position.x - 9.2, player.position.z + 2.0) < 1.55) {
+            state.laserOffTime = 6.5;
+            state.laserOffCd = 14.0;
+            sfxFreeze();
+            burst(consoleGroup.position, 0x10b981, 16);
+            spawnFloat(consoleGroup.position, "LASERS OFF · 6.5s", "emerald");
+            showToast("Security Override — Lasers disabled for 6.5s");
+          }
+
+          // Bank at Coupe
+          if (state.carryingCount > 0 && Math.hypot(player.position.x, player.position.z - 12.1) < extractR()) {
+            const pay = Math.round(state.carryingValue);
+            state.banked += pay;
+            state.carryingValue = 0;
+            state.carryingCount = 0;
+            state.lockdown = 0;
+            state.comboTimer = 9.0;
+            lootSatchel.visible = false;
+            sfxBank();
+            flash("gold");
+            burst(player.position, 0xd4a243, 26);
+            spawnFloat(player.position, `BANKED +$${pay.toLocaleString()}`, "emerald");
+            showToast(`Banked $${pay.toLocaleString()} — Vault restocked`);
+            spawnRelics();
+            syncUI();
+          }
+
+          // Lockdown alarm
+          if (state.lockdown > 0) {
+            if (state.freezeTime <= 0) state.lockdown -= dt;
+            alarmLight.intensity = 1.4 + Math.sin(t * 11) * 1.1;
+            if (state.lockdown <= 0) bust("Lockdown Sealed");
+          } else {
+            alarmLight.intensity = 0;
+          }
+        }
+
+        // Animate 3D Relics
+        for (const r of relics) {
+          if (!r.taken) {
+            r.relicObj.rotation.y += dt * 1.3;
+            r.relicObj.position.y = 1.38 + Math.sin(t * 2.8 + r.idx) * 0.09;
+          }
+        }
+
+        // Animate Laser Override Console
+        cCrystal.rotation.y += dt * 2.2;
+        cCrystal.position.y = 1.48 + Math.sin(t * 3.5) * 0.08;
+        const consoleReady = state.laserOffCd <= 0;
+        cCrystalMat.color.setHex(consoleReady ? 0x10b981 : 0x94a3b8);
+        cCrystalMat.emissive.setHex(consoleReady ? 0x10b981 : 0x475569);
+        cRing.material.opacity = consoleReady ? 0.45 + Math.sin(t * 4) * 0.25 : 0.14;
+
+        // Animate Sweeping Ruby Lasers (respecting Freeze + Override Console)
+        const frozen = state.freezeTime > 0;
+        const lasersDisabled = state.laserOffTime > 0;
+        const cCfg = CONTRACTS[selectedContract];
+        lasers.forEach(l => {
+          l.beam.visible = !lasersDisabled;
+          if (!frozen && !lasersDisabled) {
+            l.z = l.zBase + Math.sin(t * l.speed * cCfg.laserSpd + l.phase) * l.amp;
+            l.group.position.z = l.z;
+          }
+          l.beam.material.color.setHex(frozen ? 0x2563eb : 0xe11d48);
+          if (state.mode === "playing" && !frozen && !lasersDisabled && state.dashTime <= 0) {
+            if (Math.abs(player.position.z - l.z) < 0.44 && Math.abs(player.position.x) < l.width / 2) {
+              bust("Laser Tripped");
+            }
+          }
+        });
+
+        // Animate Wall-Mounted Sweeping Security Cameras
+        secCams.forEach(sc => {
+          if (!frozen) {
+            sc.group.rotation.y = sc.baseAngle + Math.sin(t * cCfg.camSpd + sc.phase) * sc.sweep;
+          }
+          sc.cone.material.color.setHex(frozen ? 0x2563eb : 0xd97706);
+          if (state.mode === "playing" && !frozen && state.dashTime <= 0) {
+            const dx = player.position.x - sc.x;
+            const dz = player.position.z - sc.z;
+            const d = Math.hypot(dx, dz);
+            if (d < 5.7) {
+              const dot = (dx / Math.max(0.01, d)) * Math.sin(sc.group.rotation.y) + (dz / Math.max(0.01, d)) * Math.cos(sc.group.rotation.y);
+              if (dot > 0.87) bust("Caught on Security Camera");
+            }
+          }
+        });
+
+        // Animate Brass Automaton
+        sRing1.rotation.x = t * 1.6;
+        sRing1.rotation.y = t * 1.1;
+        if (!frozen) {
+          sentinelAngle += dt * 0.85;
+          sentinel.position.x = Math.sin(sentinelAngle) * 5.2;
+          sentinel.rotation.y = (Math.cos(sentinelAngle) > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.sin(t * 2) * 0.55;
+        }
+        sCone.material.color.setHex(frozen ? 0x2563eb : 0xe11d48);
+        if (state.mode === "playing" && !frozen && state.dashTime <= 0) {
+          const dx = player.position.x - sentinel.position.x;
+          const dz = player.position.z - sentinel.position.z;
+          const d = Math.hypot(dx, dz);
+          if (d < 4.2) {
+            const dot = (dx / Math.max(0.01, d)) * Math.sin(sentinel.rotation.y) + (dz / Math.max(0.01, d)) * Math.cos(sentinel.rotation.y);
+            if (dot > 0.72 || d < 1.1) bust("Spotted by Automaton");
+          }
+        }
+
+        // Dynamic Island state
+        islandPill.classList.remove("alert", "freeze");
+        if (frozen) {
+          islandPill.classList.add("freeze");
+          islandText.textContent = `Time Frozen · ${state.freezeTime.toFixed(1)}s`;
+        } else if (lasersDisabled) {
+          islandPill.classList.add("freeze");
+          islandText.textContent = `Lasers Off · ${state.laserOffTime.toFixed(1)}s`;
+        } else if (state.lockdown > 0) {
+          islandPill.classList.add("alert");
+          islandText.textContent = `Escape to Coupe · ${state.lockdown.toFixed(1)}s`;
+        } else {
+          islandText.textContent = "Steal relics · Bank at the Coupe";
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          p.vy -= 11 * dt;
+          p.mesh.position.x += p.vx * dt;
+          p.mesh.position.y += p.vy * dt;
+          p.mesh.position.z += p.vz * dt;
+          p.mesh.scale.setScalar(Math.max(0.01, p.life));
+          if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
+        }
+
+        // Live Cinematic Orbit Camera on Menu / Smooth Follow Camera during Play
+        if (state.mode === "playing") {
+          if (state.camMode === 0) camTarget.set(player.position.x * 0.52, 13.8, player.position.z + 13.2);
+          else camTarget.set(player.position.x * 0.75, 7.2, player.position.z + 8.4);
+          camera.position.lerp(camTarget, 0.08);
+          if (state.shakeTime > 0) {
+            camera.position.x += (Math.random() - 0.5) * 0.28;
+            camera.position.y += (Math.random() - 0.5) * 0.22;
+          }
+          camera.lookAt(player.position.x * 0.42, 0.9, player.position.z - 2.6);
+        } else {
+          const orbitAngle = t * 0.18;
+          camera.position.set(Math.sin(orbitAngle) * 14, 10.5 + Math.sin(t * 0.35) * 1.4, -2 + Math.cos(orbitAngle) * 16);
+          camera.lookAt(0, 1.2, -4.5);
+        }
+
+        syncUI();
+        renderer.render(scene, camera);
+      };
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
