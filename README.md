@@ -1,30 +1,36 @@
 # STEAL A SECOND
 
-A luxury 3D time-vault heist prototype and official **The Sandbox Studio** build blueprint created for **The Sandbox "Steal a…" Game Jam**.
+A solo 3D time-vault stealth heist game built with Three.js WebGL and a native-inspired Liquid Glass interface.
 
-- **Live Playable 3D Web Prototype:** https://steal-a-second.vercel.app
-- **Official Jam:** [The Sandbox "Steal a…" Game Jam](https://itch.io/jam/thesandbox-steal-a-game-jam)
+- **Play Live:** https://steal-a-second.vercel.app
 
-![STEAL A SECOND Cover](assets/STEAL_A_SECOND_Cover_630x500.png)
+![STEAL A SECOND](assets/STEAL_A_SECOND_Cover_630x500.png)
 
-## Core Heist Loop
+## Overview
 
-`Scout → Grab → Escape → Bank → Upgrade → Repeat`
+In **STEAL A SECOND**, you infiltrate a sunlit travertine-marble observatory, bypass sweeping ruby lasers and security cameras, steal high-value time relics, and escape to your pearl-white coupe before lockdown seals the vault.
 
-1. **Choose a Vault Contract:** `Atrium` (`60s · 1.0×`), `Gallery` (`65s · 1.35×`), or `Sun Vault` (`75s · 1.8×`).
-2. **Infiltrate the Sunlit Marble Observatory:** Guide an articulated 3D human heist runner past sweeping ruby lasers, wall-mounted security cameras, and the patrolling Brass Automaton.
-3. **Hack & Steal:** Trigger the east-alcove **Brass Laser Override Console** (`6.5s` laser shutdown), grab rare golden time relics, and chain steals to push your combo up to `3.0×` (with slow-motion steals on the Imperial Sun Crown and `2.0×+` combos).
-4. **Escape, Bank & Upgrade:** Race back to your pearl-white **Getaway Coupe** before lockdown expires, bank your haul, and unlock upgrades (`Boots`, `Vault Bag`, `Coupe`, `Time Freeze`) to climb the Ranked Leaderboard.
+### Core Gameplay
+- **3 Vault Contracts:** `Atrium` (`60s · 1.0×`), `Gallery` (`65s · 1.35×`), and `Sun Vault` (`75s · 1.8×`).
+- **Stealth & Timing:** Trigger the east-alcove **Laser Override Console** (`6.5s` shutdown), slip past sweeping security cameras, and evade the patrolling Brass Automaton.
+- **Risk-Reward Combos:** Chain consecutive steals up to a `3.0×` multiplier with slow-motion camera punch on high-value grabs.
+- **Upgrades & Ranked Mode:** Bank stolen relics at the getaway coupe to unlock `Boots`, `Vault Bag`, `Coupe`, and `Time Freeze`, then climb the S/A/B/C ranked leaderboard.
 
 ## Screenshots
 
-| Ranked Menu & Contracts | 3D Human Heist Gameplay |
+| Ranked Menu & Contracts | 3D Vault Gameplay |
 |---|---|
 | ![Menu](assets/steal_v2_menu.png) | ![Gameplay](assets/steal_human_runner.png) |
 
-## Repository Structure
+## Controls
 
-- `public/index.html` — Playable Three.js WebGL 3D prototype with macOS/iOS Liquid Glass HUD, articulated 3D human runner, 3 contracts, laser override console, security cameras, and ranked leaderboard.
-- `SANDBOX_STUDIO_BLUEPRINT.md` — Complete 60-point rubric strategy, 3-wing no-code **The Sandbox Studio** implementation guide, and **Meshy AI** 3D asset prompts.
-- `ITCH_SUBMISSION_COPY.md` — Ready-to-publish itch.io project description, controls, tags, and Meshy AI asset checklist.
-- `assets/` — `630×500` itch.io cover art and desktop/mobile screenshots.
+- **Move:** `WASD` / Arrow Keys or on-screen Thumb Joystick
+- **Dash:** `Shift` or `Dash` button
+- **Time Freeze (once unlocked):** `E` / `Space` or `Freeze` dock button
+- **Pause / Contracts:** `Esc` or `Menu` button
+
+## Tech Stack
+
+- **3D Engine:** Three.js WebGL (procedural travertine marble, brushed brass PBR materials, PMREM studio reflections, articulated 3D human runner, dynamic lighting)
+- **Audio:** Procedural Web Audio API synthesizer
+- **Hosting:** Static deployment on Vercel (`public/index.html`)
