@@ -731,7 +731,10 @@
     <div class="bar-right">
       <button class="bar-btn" id="menuBtn">Menu</button>
       <button class="bar-btn" id="camBtn">Iso View</button>
-      <button class="bar-btn" id="soundBtn">Sound On</button>
+      <button class="bar-btn" id="soundBtn" aria-label="Toggle Sound" aria-pressed="true" title="Sound On / Off">
+        <svg id="soundIconOn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="soundIconOff" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
     </div>
   </header>
 
@@ -866,6 +869,38 @@
       const sfxDash = () => tone(360, 0.13, "sine", 0.06, 760);
       const sfxFreeze = () => tone(940, 0.34, "sine", 0.07, 310);
       const sfxUpg = () => { tone(493.8, 0.09, "triangle", 0.08); setTimeout(() => tone(739.9, 0.15, "triangle", 0.08), 65); };
+
+      // Luxury Timepiece Heist Background Music Loop
+      let bgmTimer = null;
+      let bgmStep = 0;
+      const bgmBass = [110.0, 110.0, 130.81, 146.83, 110.0, 110.0, 164.81, 146.83];
+      const bgmChime = [440.0, 0, 523.25, 0, 659.25, 0, 587.33, 0];
+      const startBgm = () => {
+        if (!soundOn || bgmTimer) return;
+        try { ensureAudio(); } catch (_) { return; }
+        bgmTimer = setInterval(() => {
+          if (!soundOn || !audioCtx || audioCtx.state !== "running") return;
+          const step = bgmStep++;
+          tone(step % 2 === 0 ? 2200 : 1760, 0.03, "sine", 0.015);
+          if (step % 2 === 0) {
+            const b = bgmBass[(step / 2) % bgmBass.length];
+            tone(b, 0.34, "triangle", 0.042, b * 0.99);
+          }
+          if (step % 4 === 0) {
+            const c = bgmChime[(step / 4) % bgmChime.length];
+            if (c) tone(c, 0.42, "sine", 0.02);
+          }
+        }, 272);
+      };
+      const stopBgm = () => {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      };
+      const unlockAudio = () => {
+        if (!soundOn) return;
+        try { ensureAudio(); startBgm(); } catch (_) {}
+      };
+      window.addEventListener("pointerdown", unlockAudio, { passive: true });
+      window.addEventListener("keydown", unlockAudio, { passive: true });
 
       // UI Refs
       const canvas = document.getElementById("gameCanvas");
@@ -1729,9 +1764,14 @@
         state.camMode = state.camMode === 0 ? 1 : 0;
         camBtn.textContent = state.camMode === 0 ? "Iso View" : "Macro 3D";
       });
+      const soundIconOn = document.getElementById("soundIconOn");
+      const soundIconOff = document.getElementById("soundIconOff");
       soundBtn.addEventListener("click", () => {
         soundOn = !soundOn;
-        soundBtn.textContent = soundOn ? "Sound On" : "Muted";
+        soundBtn.setAttribute("aria-pressed", String(soundOn));
+        soundIconOn.style.display = soundOn ? "" : "none";
+        soundIconOff.style.display = soundOn ? "none" : "";
+        if (soundOn) { ensureAudio(); startBgm(); } else { stopBgm(); }
       });
 
       const resetRun = () => {
