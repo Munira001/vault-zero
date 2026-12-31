@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/VAULT_ZERO_GameLogo.png" alt="VAULT ZERO" width="520"/></p>
+
 # VAULT ZERO
 
 A solo 3D luxury time-vault stealth heist game built with Three.js WebGL and a native-inspired Liquid Glass interface.
